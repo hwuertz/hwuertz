@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Racer - Learn with F1 & Spiderman!</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏎️ Reading Racer 🕷️</h1>
+            <p>Learn letters and words with F1 cars and Spiderman!</p>
+        </header>
+
+        <nav class="game-selector">
+            <button class="game-btn active" data-game="letters">🔤 Letter Race</button>
+            <button class="game-btn" data-game="words">📝 Word Builder</button>
+            <button class="game-btn" data-game="matching">🎯 Letter Match</button>
+        </nav>
+
+        <!-- Letter Recognition Game -->
+        <div class="game-container" id="letters-game">
+            <div class="game-header">
+                <h2>🏎️ Letter Race Game</h2>
+                <p>Click on the letter when you hear it!</p>
+                <div class="score">Score: <span id="letter-score">0</span></div>
+            </div>
+            
+            <div class="race-track">
+                <div class="current-letter-display">
+                    <div class="letter-card">
+                        <span id="target-letter">A</span>
+                    </div>
+                    <button class="speak-btn" id="speak-letter">🔊 Say Letter</button>
+                </div>
+                
+                <div class="letter-options">
+                    <div class="letter-grid">
+                        <!-- Letters will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="f1-car" id="player-car">🏎️</div>
+                <div class="spiderman" id="spiderman">🕷️</div>
+            </div>
+        </div>
+
+        <!-- Word Building Game -->
+        <div class="game-container hidden" id="words-game">
+            <div class="game-header">
+                <h2>🕷️ Word Builder with Spiderman</h2>
+                <p>Build the word by clicking letters!</p>
+                <div class="score">Score: <span id="word-score">0</span></div>
+            </div>
+            
+            <div class="word-building-area">
+                <div class="target-word-display">
+                    <img src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><rect width="100" height="60" fill="#ff6b6b" rx="10"/><text x="50" y="35" font-family="Arial" font-size="20" fill="white" text-anchor="middle">CAR</text></svg>')}" alt="car" class="word-image">
+                    <div class="word-to-build">
+                        <span class="word-target" id="target-word">CAR</span>
+                    </div>
+                    <button class="speak-btn" id="speak-word">🔊 Say Word</button>
+                </div>
+                
+                <div class="built-word">
+                    <div id="built-letters"></div>
+                    <button class="clear-btn" id="clear-word">🗑️ Clear</button>
+                </div>
+                
+                <div class="letter-bank">
+                    <!-- Available letters will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Letter Matching Game -->
+        <div class="game-container hidden" id="matching-game">
+            <div class="game-header">
+                <h2>🎯 Letter Matching Race</h2>
+                <p>Match uppercase and lowercase letters!</p>
+                <div class="score">Score: <span id="match-score">0</span></div>
+            </div>
+            
+            <div class="matching-area">
+                <div class="uppercase-letters">
+                    <h3>Big Letters (Uppercase)</h3>
+                    <div class="letter-row" id="uppercase-row">
+                        <!-- Uppercase letters will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="race-divider">
+                    <div class="f1-track">🏁🏎️🏁</div>
+                </div>
+                
+                <div class="lowercase-letters">
+                    <h3>Small Letters (Lowercase)</h3>
+                    <div class="letter-row" id="lowercase-row">
+                        <!-- Lowercase letters will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Celebration Modal -->
+        <div class="celebration-modal hidden" id="celebration">
+            <div class="celebration-content">
+                <h2>🎉 Amazing Job! 🎉</h2>
+                <div class="celebration-text">
+                    <p>You're a reading champion!</p>
+                    <div class="celebration-icons">🏆🏎️🕷️🎊</div>
+                </div>
+                <button class="play-again-btn" id="play-again">Play Again!</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
