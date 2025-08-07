@@ -1,0 +1,319 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #FFB6C1 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+.app-container {
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    padding: 30px;
+    max-width: 800px;
+    width: 95%;
+    text-align: center;
+    position: relative;
+}
+
+.header {
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 3em;
+    color: #FF6B6B;
+    text-shadow: 3px 3px 0px #FFD93D;
+    margin-bottom: 10px;
+    animation: bounce 2s infinite;
+}
+
+.header p {
+    font-size: 1.5em;
+    color: #4ECDC4;
+    font-weight: bold;
+}
+
+.main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.letter-display {
+    background: linear-gradient(45deg, #FFD93D, #FF6B6B);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.current-letter {
+    font-size: 8em;
+    font-weight: bold;
+    color: white;
+    text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+    margin-bottom: 10px;
+    animation: letterPulse 1.5s ease-in-out infinite;
+}
+
+.car-word {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #2C3E50;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 0px white;
+}
+
+.car-emoji {
+    font-size: 4em;
+    animation: carBounce 1s ease-in-out infinite alternate;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nav-btn, .play-btn {
+    padding: 15px 30px;
+    font-size: 1.5em;
+    font-weight: bold;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    font-family: inherit;
+}
+
+.nav-btn {
+    background: linear-gradient(45deg, #4ECDC4, #45B7B8);
+    color: white;
+}
+
+.play-btn {
+    background: linear-gradient(45deg, #6C5CE7, #A29BFE);
+    color: white;
+    font-size: 1.8em;
+    padding: 20px 40px;
+}
+
+.nav-btn:hover, .play-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.nav-btn:active, .play-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.alphabet-grid {
+    background: #F8F9FA;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.alphabet-letters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 10px;
+    max-width: 100%;
+}
+
+.letter-btn {
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.8em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    font-family: inherit;
+}
+
+.letter-btn:nth-child(odd) {
+    background: linear-gradient(45deg, #FF9FF3, #F368E0);
+    color: white;
+}
+
+.letter-btn:nth-child(even) {
+    background: linear-gradient(45deg, #54A0FF, #2E86DE);
+    color: white;
+}
+
+.letter-btn:hover {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.letter-btn:active {
+    transform: scale(0.95);
+}
+
+.letter-btn.active {
+    background: linear-gradient(45deg, #FFD93D, #FF6B6B);
+    transform: scale(1.2);
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+    animation: activeGlow 1s ease-in-out infinite alternate;
+}
+
+.car-animation {
+    position: absolute;
+    bottom: -20px;
+    left: -100px;
+    width: 100%;
+    height: 60px;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.moving-car {
+    font-size: 3em;
+    position: absolute;
+    bottom: 0;
+    animation: driveAcross 8s linear infinite;
+}
+
+/* Animations */
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes letterPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes carBounce {
+    0% {
+        transform: translateY(0) rotate(-2deg);
+    }
+    100% {
+        transform: translateY(-10px) rotate(2deg);
+    }
+}
+
+@keyframes driveAcross {
+    0% {
+        transform: translateX(-100px);
+    }
+    100% {
+        transform: translateX(calc(100vw + 100px));
+    }
+}
+
+@keyframes activeGlow {
+    0% {
+        box-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+    }
+    100% {
+        box-shadow: 0 0 30px rgba(255, 107, 107, 0.9);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .app-container {
+        padding: 20px;
+        margin: 10px;
+    }
+    
+    .header h1 {
+        font-size: 2.5em;
+    }
+    
+    .current-letter {
+        font-size: 6em;
+    }
+    
+    .car-word {
+        font-size: 2em;
+    }
+    
+    .controls {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .nav-btn, .play-btn {
+        width: 90%;
+        max-width: 300px;
+    }
+    
+    .alphabet-letters {
+        grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+        gap: 8px;
+    }
+    
+    .letter-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5em;
+    }
+}
+
+@media (max-width: 480px) {
+    .header h1 {
+        font-size: 2em;
+    }
+    
+    .header p {
+        font-size: 1.2em;
+    }
+    
+    .current-letter {
+        font-size: 4.5em;
+    }
+    
+    .car-word {
+        font-size: 1.8em;
+    }
+    
+    .car-emoji {
+        font-size: 3em;
+    }
+}
+
+/* Fun loading animation for when the page loads */
+.app-container {
+    animation: slideInUp 0.8s ease-out;
+}
+
+@keyframes slideInUp {
+    0% {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
