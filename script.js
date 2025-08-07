@@ -1,544 +1,314 @@
-// Reading Racer - Interactive Learning Tool
-class ReadingRacer {
+// Car-themed words for each letter of the alphabet
+const carWords = {
+    'A': { word: 'AMBULANCE', emoji: '🚑' },
+    'B': { word: 'BUS', emoji: '🚌' },
+    'C': { word: 'CAR', emoji: '🚗' },
+    'D': { word: 'DUMP TRUCK', emoji: '🚛' },
+    'E': { word: 'ENGINE', emoji: '🚂' },
+    'F': { word: 'FIRE TRUCK', emoji: '🚒' },
+    'G': { word: 'GARAGE', emoji: '🏠' },
+    'H': { word: 'HELICOPTER', emoji: '🚁' },
+    'I': { word: 'ICE CREAM TRUCK', emoji: '🍦' },
+    'J': { word: 'JEEP', emoji: '🚙' },
+    'K': { word: 'KART', emoji: '🏎️' },
+    'L': { word: 'LIMOUSINE', emoji: '🚐' },
+    'M': { word: 'MOTORCYCLE', emoji: '🏍️' },
+    'N': { word: 'NASCAR', emoji: '🏁' },
+    'O': { word: 'OIL TRUCK', emoji: '🛢️' },
+    'P': { word: 'PICKUP TRUCK', emoji: '🛻' },
+    'Q': { word: 'QUAD BIKE', emoji: '🏍️' },
+    'R': { word: 'RACE CAR', emoji: '🏎️' },
+    'S': { word: 'SCHOOL BUS', emoji: '🚌' },
+    'T': { word: 'TAXI', emoji: '🚕' },
+    'U': { word: 'UTV', emoji: '🚙' },
+    'V': { word: 'VAN', emoji: '🚐' },
+    'W': { word: 'WAGON', emoji: '🚂' },
+    'X': { word: 'X-WING', emoji: '✈️' },
+    'Y': { word: 'YACHT', emoji: '⛵' },
+    'Z': { word: 'ZAMBONI', emoji: '🧊' }
+};
+
+class ABCCarsApp {
     constructor() {
-        this.currentGame = 'letters';
-        this.scores = {
-            letters: 0,
-            words: 0,
-            matching: 0
-        };
+        this.currentLetterIndex = 0;
+        this.letters = Object.keys(carWords);
+        this.isPlaying = false;
         
-        // Game data
-        this.letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-        this.easyWords = [
-            { word: 'CAR', image: '🏎️' },
-            { word: 'BAT', image: '🦇' },
-            { word: 'CAT', image: '🐱' },
-            { word: 'DOG', image: '🐶' },
-            { word: 'SUN', image: '☀️' },
-            { word: 'BUS', image: '🚌' },
-            { word: 'RED', image: '🔴' },
-            { word: 'WEB', image: '🕸️' },
-            { word: 'HAT', image: '👒' },
-            { word: 'BOX', image: '📦' }
-        ];
-        
-        // Current game states
-        this.currentLetter = '';
-        this.currentWord = null;
-        this.builtWord = [];
-        this.selectedMatchLetter = null;
-        this.matchedPairs = [];
-        
-        this.init();
-    }
-    
-    init() {
+        this.initializeApp();
         this.setupEventListeners();
-        this.initLetterGame();
-        this.checkSpeechSupport();
+        this.updateDisplay();
+        this.createAlphabetGrid();
     }
-    
-    checkSpeechSupport() {
-        if ('speechSynthesis' in window) {
-            console.log('Text-to-speech supported!');
-        } else {
-            console.log('Text-to-speech not supported');
+
+    initializeApp() {
+        // Check if speech synthesis is available
+        this.speechSupported = 'speechSynthesis' in window;
+        if (!this.speechSupported) {
+            console.log('Speech synthesis not supported');
         }
     }
-    
-    speak(text, rate = 0.8) {
-        if ('speechSynthesis' in window) {
-            // Cancel any ongoing speech
-            speechSynthesis.cancel();
-            
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.rate = rate;
-            utterance.pitch = 1.2;
-            utterance.volume = 0.8;
-            
-            // Try to find a child-friendly voice or clear voice
-            const voices = speechSynthesis.getVoices();
-            const preferredVoice = voices.find(voice => 
-                voice.name.includes('Google') || 
-                voice.name.includes('Alex') || 
-                voice.name.includes('Samantha')
-            );
-            
-            if (preferredVoice) {
-                utterance.voice = preferredVoice;
-            }
-            
-            speechSynthesis.speak(utterance);
-        }
-    }
-    
+
     setupEventListeners() {
-        // Game navigation
-        document.querySelectorAll('.game-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                this.switchGame(e.target.dataset.game);
-            });
+        // Navigation buttons
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            this.previousLetter();
         });
         
-        // Speak buttons
-        document.getElementById('speak-letter').addEventListener('click', () => {
-            this.speak(this.currentLetter);
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            this.nextLetter();
         });
         
-        document.getElementById('speak-word').addEventListener('click', () => {
-            if (this.currentWord) {
-                this.speak(this.currentWord.word);
-            }
+        // Play button for speech
+        document.getElementById('playBtn').addEventListener('click', () => {
+            this.playLetterSound();
         });
-        
-        // Word building clear button
-        document.getElementById('clear-word').addEventListener('click', () => {
-            this.clearBuiltWord();
-        });
-        
-        // Play again button
-        document.getElementById('play-again').addEventListener('click', () => {
-            this.hideCelebration();
-            this.initCurrentGame();
-        });
-        
-        // Close celebration on background click
-        document.getElementById('celebration').addEventListener('click', (e) => {
-            if (e.target.id === 'celebration') {
-                this.hideCelebration();
-                this.initCurrentGame();
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowLeft':
+                    this.previousLetter();
+                    break;
+                case 'ArrowRight':
+                    this.nextLetter();
+                    break;
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    this.playLetterSound();
+                    break;
             }
         });
     }
-    
-    switchGame(gameName) {
-        // Update active button
-        document.querySelectorAll('.game-btn').forEach(btn => {
+
+    createAlphabetGrid() {
+        const grid = document.getElementById('alphabetGrid');
+        grid.innerHTML = '';
+        
+        this.letters.forEach((letter, index) => {
+            const letterBtn = document.createElement('button');
+            letterBtn.className = 'letter-btn';
+            letterBtn.textContent = letter;
+            letterBtn.setAttribute('data-letter', letter);
+            letterBtn.setAttribute('data-index', index);
+            
+            letterBtn.addEventListener('click', () => {
+                this.selectLetter(index);
+                this.celebrateLetterClick(letterBtn);
+            });
+            
+            grid.appendChild(letterBtn);
+        });
+        
+        this.updateActiveLetterInGrid();
+    }
+
+    selectLetter(index) {
+        this.currentLetterIndex = index;
+        this.updateDisplay();
+        this.updateActiveLetterInGrid();
+        this.playLetterSound();
+    }
+
+    updateDisplay() {
+        const currentLetter = this.letters[this.currentLetterIndex];
+        const carData = carWords[currentLetter];
+        
+        document.getElementById('currentLetter').textContent = currentLetter;
+        document.getElementById('carWord').textContent = carData.word;
+        document.getElementById('carEmoji').textContent = carData.emoji;
+        
+        // Add a fun animation to the letter display
+        this.animateLetterChange();
+    }
+
+    updateActiveLetterInGrid() {
+        // Remove active class from all letters
+        document.querySelectorAll('.letter-btn').forEach(btn => {
             btn.classList.remove('active');
         });
-        document.querySelector(`[data-game="${gameName}"]`).classList.add('active');
         
-        // Hide all games
-        document.querySelectorAll('.game-container').forEach(container => {
-            container.classList.add('hidden');
-        });
-        
-        // Show selected game
-        document.getElementById(`${gameName}-game`).classList.remove('hidden');
-        
-        this.currentGame = gameName;
-        this.initCurrentGame();
-    }
-    
-    initCurrentGame() {
-        switch(this.currentGame) {
-            case 'letters':
-                this.initLetterGame();
-                break;
-            case 'words':
-                this.initWordGame();
-                break;
-            case 'matching':
-                this.initMatchingGame();
-                break;
+        // Add active class to current letter
+        const activeLetter = document.querySelector(`[data-index="${this.currentLetterIndex}"]`);
+        if (activeLetter) {
+            activeLetter.classList.add('active');
         }
     }
-    
-    // LETTER RECOGNITION GAME
-    initLetterGame() {
-        this.generateNewLetter();
-        this.generateLetterOptions();
+
+    previousLetter() {
+        this.currentLetterIndex = (this.currentLetterIndex - 1 + this.letters.length) % this.letters.length;
+        this.updateDisplay();
+        this.updateActiveLetterInGrid();
+        this.addButtonClickEffect('prevBtn');
     }
-    
-    generateNewLetter() {
-        // Focus on first 10 letters for 3-year-old
-        const easyLetters = this.letters.slice(0, 10);
-        this.currentLetter = easyLetters[Math.floor(Math.random() * easyLetters.length)];
-        document.getElementById('target-letter').textContent = this.currentLetter;
+
+    nextLetter() {
+        this.currentLetterIndex = (this.currentLetterIndex + 1) % this.letters.length;
+        this.updateDisplay();
+        this.updateActiveLetterInGrid();
+        this.addButtonClickEffect('nextBtn');
+    }
+
+    playLetterSound() {
+        if (this.isPlaying) return;
         
-        // Auto-speak the letter after a short delay
+        this.addButtonClickEffect('playBtn');
+        
+        if (this.speechSupported) {
+            this.isPlaying = true;
+            const currentLetter = this.letters[this.currentLetterIndex];
+            const carData = carWords[currentLetter];
+            
+            // Create speech for letter and word
+            const letterText = `${currentLetter}. ${carData.word}`;
+            const utterance = new SpeechSynthesisUtterance(letterText);
+            
+            // Configure speech
+            utterance.rate = 0.8;
+            utterance.pitch = 1.2;
+            utterance.volume = 1.0;
+            
+            utterance.onend = () => {
+                this.isPlaying = false;
+            };
+            
+            utterance.onerror = () => {
+                this.isPlaying = false;
+                console.log('Speech synthesis error');
+            };
+            
+            speechSynthesis.speak(utterance);
+        } else {
+            // Fallback: show visual feedback
+            this.showVisualFeedback();
+        }
+        
+        // Trigger car animation
+        this.triggerCarAnimation();
+    }
+
+    animateLetterChange() {
+        const letterDisplay = document.querySelector('.letter-display');
+        letterDisplay.style.transform = 'scale(0.95)';
+        letterDisplay.style.transition = 'transform 0.2s ease';
+        
         setTimeout(() => {
-            this.speak(this.currentLetter);
-        }, 500);
+            letterDisplay.style.transform = 'scale(1)';
+        }, 200);
     }
-    
-    generateLetterOptions() {
-        const letterGrid = document.querySelector('.letter-grid');
-        letterGrid.innerHTML = '';
+
+    celebrateLetterClick(button) {
+        // Add celebration animation to clicked letter
+        button.style.transform = 'scale(1.3) rotate(360deg)';
+        button.style.transition = 'transform 0.5s ease';
         
-        // Include the correct letter and 5 random others
-        const options = [this.currentLetter];
-        const easyLetters = this.letters.slice(0, 10);
-        
-        while (options.length < 6) {
-            const randomLetter = easyLetters[Math.floor(Math.random() * easyLetters.length)];
-            if (!options.includes(randomLetter)) {
-                options.push(randomLetter);
-            }
-        }
-        
-        // Shuffle options
-        options.sort(() => Math.random() - 0.5);
-        
-        options.forEach(letter => {
-            const button = document.createElement('button');
-            button.className = 'letter-option';
-            button.textContent = letter;
-            button.addEventListener('click', () => this.checkLetterAnswer(letter, button));
-            letterGrid.appendChild(button);
-        });
-    }
-    
-    checkLetterAnswer(selectedLetter, buttonElement) {
-        const isCorrect = selectedLetter === this.currentLetter;
-        
-        if (isCorrect) {
-            buttonElement.classList.add('correct');
-            this.scores.letters += 10;
-            this.updateScore('letter-score', this.scores.letters);
-            this.speak('Great job!', 1.0);
-            this.animateSuccess();
-            
-            setTimeout(() => {
-                if (this.scores.letters % 50 === 0) { // Celebrate every 5 correct answers
-                    this.showCelebration();
-                } else {
-                    this.generateNewLetter();
-                    this.generateLetterOptions();
-                }
-            }, 1500);
-        } else {
-            buttonElement.classList.add('wrong');
-            this.speak(`Try again! Look for ${this.currentLetter}`, 0.9);
-            
-            setTimeout(() => {
-                buttonElement.classList.remove('wrong');
-            }, 600);
-        }
-    }
-    
-    // WORD BUILDING GAME
-    initWordGame() {
-        this.generateNewWord();
-        this.clearBuiltWord();
-        this.generateLetterBank();
-    }
-    
-    generateNewWord() {
-        this.currentWord = this.easyWords[Math.floor(Math.random() * this.easyWords.length)];
-        document.getElementById('target-word').textContent = this.currentWord.word;
-        
-        // Update the word image (using emoji)
-        const wordImage = document.querySelector('.word-image');
-        wordImage.textContent = this.currentWord.image;
-        wordImage.style.fontSize = '4rem';
-        wordImage.style.background = 'none';
-        wordImage.style.border = 'none';
-        wordImage.style.boxShadow = 'none';
-        
-        // Auto-speak the word
         setTimeout(() => {
-            this.speak(this.currentWord.word);
+            button.style.transform = '';
         }, 500);
+        
+        // Create sparkle effect
+        this.createSparkleEffect(button);
     }
-    
-    generateLetterBank() {
-        const letterBank = document.querySelector('.letter-bank');
-        letterBank.innerHTML = '';
+
+    createSparkleEffect(element) {
+        const sparkles = ['✨', '⭐', '🌟', '💫'];
+        const rect = element.getBoundingClientRect();
         
-        // Include all letters from the word plus some extras
-        const wordLetters = [...this.currentWord.word];
-        const extraLetters = ['A', 'E', 'I', 'O', 'U', 'L', 'M', 'N', 'S', 'T'];
-        const allLetters = [...wordLetters];
-        
-        // Add some extra letters that aren't in the word
-        let extrasAdded = 0;
-        while (extrasAdded < 3) {
-            const extraLetter = extraLetters[Math.floor(Math.random() * extraLetters.length)];
-            if (!allLetters.includes(extraLetter)) {
-                allLetters.push(extraLetter);
-                extrasAdded++;
-            }
-        }
-        
-        // Shuffle letters
-        allLetters.sort(() => Math.random() - 0.5);
-        
-        allLetters.forEach((letter, index) => {
-            const button = document.createElement('button');
-            button.className = 'bank-letter';
-            button.textContent = letter;
-            button.dataset.letter = letter;
-            button.dataset.index = index;
-            button.addEventListener('click', () => this.addLetterToWord(letter, button));
-            letterBank.appendChild(button);
-        });
-    }
-    
-    addLetterToWord(letter, buttonElement) {
-        if (buttonElement.classList.contains('used')) return;
-        
-        this.builtWord.push({letter, element: buttonElement});
-        buttonElement.classList.add('used');
-        
-        this.updateBuiltWordDisplay();
-        this.speak(letter, 1.2);
-        
-        // Check if word is complete
-        if (this.builtWord.length === this.currentWord.word.length) {
-            setTimeout(() => this.checkWordComplete(), 500);
-        }
-    }
-    
-    updateBuiltWordDisplay() {
-        const builtLettersContainer = document.getElementById('built-letters');
-        builtLettersContainer.innerHTML = '';
-        
-        this.builtWord.forEach(({letter}) => {
-            const letterSpan = document.createElement('span');
-            letterSpan.className = 'built-letter';
-            letterSpan.textContent = letter;
-            builtLettersContainer.appendChild(letterSpan);
-        });
-    }
-    
-    checkWordComplete() {
-        const builtWordStr = this.builtWord.map(item => item.letter).join('');
-        const isCorrect = builtWordStr === this.currentWord.word;
-        
-        if (isCorrect) {
-            this.scores.words += 20;
-            this.updateScore('word-score', this.scores.words);
-            this.speak(`Perfect! You spelled ${this.currentWord.word}!`, 0.9);
-            this.animateSuccess();
-            
+        for (let i = 0; i < 3; i++) {
             setTimeout(() => {
-                if (this.scores.words % 60 === 0) { // Celebrate every 3 words
-                    this.showCelebration();
-                } else {
-                    this.initWordGame();
-                }
-            }, 2000);
-        } else {
-            this.speak('Not quite right. Try again!', 0.9);
-            setTimeout(() => {
-                this.clearBuiltWord();
-            }, 1000);
-        }
-    }
-    
-    clearBuiltWord() {
-        this.builtWord = [];
-        document.getElementById('built-letters').innerHTML = '';
-        
-        // Reset all letter bank buttons
-        document.querySelectorAll('.bank-letter').forEach(btn => {
-            btn.classList.remove('used');
-        });
-    }
-    
-    // LETTER MATCHING GAME
-    initMatchingGame() {
-        this.selectedMatchLetter = null;
-        this.matchedPairs = [];
-        this.generateMatchingLetters();
-    }
-    
-    generateMatchingLetters() {
-        // Use first 5 letters for 3-year-old
-        const gameLetters = this.letters.slice(0, 5);
-        
-        const uppercaseRow = document.getElementById('uppercase-row');
-        const lowercaseRow = document.getElementById('lowercase-row');
-        
-        uppercaseRow.innerHTML = '';
-        lowercaseRow.innerHTML = '';
-        
-        // Shuffle the letters for each row
-        const shuffledUpper = [...gameLetters].sort(() => Math.random() - 0.5);
-        const shuffledLower = [...gameLetters].map(l => l.toLowerCase()).sort(() => Math.random() - 0.5);
-        
-        // Create uppercase buttons
-        shuffledUpper.forEach(letter => {
-            const button = document.createElement('button');
-            button.className = 'match-letter';
-            button.textContent = letter;
-            button.dataset.letter = letter.toLowerCase();
-            button.addEventListener('click', () => this.selectMatchLetter(letter.toLowerCase(), button));
-            uppercaseRow.appendChild(button);
-        });
-        
-        // Create lowercase buttons
-        shuffledLower.forEach(letter => {
-            const button = document.createElement('button');
-            button.className = 'match-letter';
-            button.textContent = letter;
-            button.dataset.letter = letter;
-            button.addEventListener('click', () => this.selectMatchLetter(letter, button));
-            lowercaseRow.appendChild(button);
-        });
-    }
-    
-    selectMatchLetter(letter, buttonElement) {
-        if (buttonElement.classList.contains('matched')) return;
-        
-        if (this.selectedMatchLetter === null) {
-            // First selection
-            this.selectedMatchLetter = {letter, element: buttonElement};
-            buttonElement.classList.add('selected');
-            this.speak(letter.toUpperCase(), 1.2);
-        } else {
-            // Second selection
-            const isMatch = this.selectedMatchLetter.letter === letter;
-            
-            if (isMatch && this.selectedMatchLetter.element !== buttonElement) {
-                // Correct match!
-                this.selectedMatchLetter.element.classList.remove('selected');
-                this.selectedMatchLetter.element.classList.add('matched');
-                buttonElement.classList.add('matched');
+                const sparkle = document.createElement('div');
+                sparkle.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
+                sparkle.style.position = 'fixed';
+                sparkle.style.left = rect.left + Math.random() * rect.width + 'px';
+                sparkle.style.top = rect.top + Math.random() * rect.height + 'px';
+                sparkle.style.fontSize = '20px';
+                sparkle.style.pointerEvents = 'none';
+                sparkle.style.zIndex = '1000';
+                sparkle.style.animation = 'sparkleFloat 1s ease-out forwards';
                 
-                this.matchedPairs.push(letter);
-                this.scores.matching += 15;
-                this.updateScore('match-score', this.scores.matching);
-                this.speak('Perfect match!', 1.0);
+                document.body.appendChild(sparkle);
                 
-                this.selectedMatchLetter = null;
-                
-                // Check if all pairs are matched
-                if (this.matchedPairs.length === 5) {
-                    setTimeout(() => {
-                        this.showCelebration();
-                    }, 1000);
-                }
-            } else {
-                // Wrong match or same button
-                this.speak('Try again!', 0.9);
-                this.selectedMatchLetter.element.classList.remove('selected');
-                this.selectedMatchLetter = null;
-            }
-        }
-    }
-    
-    // UTILITY FUNCTIONS
-    updateScore(elementId, score) {
-        document.getElementById(elementId).textContent = score;
-    }
-    
-    animateSuccess() {
-        // Animate F1 car
-        const car = document.getElementById('player-car');
-        if (car) {
-            car.style.transform = 'translateX(300px) scale(1.2)';
-            setTimeout(() => {
-                car.style.transform = '';
-            }, 1000);
-        }
-        
-        // Animate Spiderman
-        const spiderman = document.getElementById('spiderman');
-        if (spiderman) {
-            spiderman.style.transform = 'translateY(-30px) rotate(360deg) scale(1.2)';
-            setTimeout(() => {
-                spiderman.style.transform = '';
-            }, 1000);
-        }
-    }
-    
-    showCelebration() {
-        const modal = document.getElementById('celebration');
-        modal.classList.remove('hidden');
-        this.speak('Wow! You are amazing! You are a reading champion!', 0.8);
-        
-        // Add some confetti effect with emojis
-        this.createConfetti();
-    }
-    
-    hideCelebration() {
-        document.getElementById('celebration').classList.add('hidden');
-    }
-    
-    createConfetti() {
-        const confettiEmojis = ['🎉', '🎊', '⭐', '🏆', '🎈', '🌟', '💫', '✨'];
-        const container = document.body;
-        
-        for (let i = 0; i < 15; i++) {
-            setTimeout(() => {
-                const confetti = document.createElement('div');
-                confetti.textContent = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
-                confetti.style.position = 'fixed';
-                confetti.style.left = Math.random() * 100 + '%';
-                confetti.style.top = '-50px';
-                confetti.style.fontSize = '2rem';
-                confetti.style.zIndex = '10000';
-                confetti.style.pointerEvents = 'none';
-                confetti.style.transition = 'all 3s ease-out';
-                
-                container.appendChild(confetti);
-                
-                // Animate falling
                 setTimeout(() => {
-                    confetti.style.top = '100vh';
-                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
-                    confetti.style.opacity = '0';
-                }, 100);
-                
-                // Remove element
-                setTimeout(() => {
-                    container.removeChild(confetti);
-                }, 3200);
-            }, i * 200);
+                    if (sparkle.parentNode) {
+                        sparkle.parentNode.removeChild(sparkle);
+                    }
+                }, 1000);
+            }, i * 100);
         }
+    }
+
+    addButtonClickEffect(buttonId) {
+        const button = document.getElementById(buttonId);
+        button.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+            button.style.transform = '';
+        }, 150);
+    }
+
+    triggerCarAnimation() {
+        const movingCar = document.querySelector('.moving-car');
+        
+        // Reset animation
+        movingCar.style.animation = 'none';
+        movingCar.offsetHeight; // Trigger reflow
+        movingCar.style.animation = 'driveAcross 3s linear';
+        
+        // Change car emoji occasionally for fun
+        const carEmojis = ['🚗', '🚕', '🚙', '🚐', '🏎️', '🚒', '🚑'];
+        movingCar.textContent = carEmojis[Math.floor(Math.random() * carEmojis.length)];
+    }
+
+    showVisualFeedback() {
+        const letterDisplay = document.querySelector('.current-letter');
+        const originalColor = letterDisplay.style.color;
+        
+        letterDisplay.style.color = '#FFD93D';
+        letterDisplay.style.textShadow = '0 0 20px #FFD93D';
+        
+        setTimeout(() => {
+            letterDisplay.style.color = originalColor;
+            letterDisplay.style.textShadow = '4px 4px 0px rgba(0, 0, 0, 0.3)';
+        }, 500);
     }
 }
 
-// Initialize the game when page loads
-document.addEventListener('DOMContentLoaded', () => {
-    // Wait for voices to load
-    if ('speechSynthesis' in window) {
-        speechSynthesis.onvoiceschanged = () => {
-            console.log('Voices loaded');
-        };
+// Add sparkle animation CSS
+const sparkleCSS = `
+@keyframes sparkleFloat {
+    0% {
+        transform: translateY(0) scale(0);
+        opacity: 1;
     }
-    
-    new ReadingRacer();
+    50% {
+        transform: translateY(-20px) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-40px) scale(0);
+        opacity: 0;
+    }
+}
+`;
+
+// Add the sparkle CSS to the document
+const styleSheet = document.createElement('style');
+styleSheet.textContent = sparkleCSS;
+document.head.appendChild(styleSheet);
+
+// Initialize the app when the page loads
+document.addEventListener('DOMContentLoaded', () => {
+    new ABCCarsApp();
 });
 
-// Add some fun sound effects using Web Audio API
-class SoundEffects {
-    constructor() {
-        this.audioContext = null;
-        this.init();
+// Add some fun random events
+setInterval(() => {
+    const carAnimation = document.querySelector('.moving-car');
+    if (carAnimation && Math.random() < 0.3) {
+        // Occasionally change the car emoji in the animation
+        const funCars = ['🚗', '🚕', '🚙', '🚐', '🏎️', '🚒', '🚑', '🚌', '🚛'];
+        carAnimation.textContent = funCars[Math.floor(Math.random() * funCars.length)];
     }
-    
-    init() {
-        try {
-            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        } catch (e) {
-            console.log('Web Audio API not supported');
-        }
-    }
-    
-    playSuccess() {
-        if (!this.audioContext) return;
-        
-        const oscillator = this.audioContext.createOscillator();
-        const gainNode = this.audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(this.audioContext.destination);
-        
-        oscillator.frequency.setValueAtTime(523.25, this.audioContext.currentTime); // C5
-        oscillator.frequency.setValueAtTime(659.25, this.audioContext.currentTime + 0.1); // E5
-        oscillator.frequency.setValueAtTime(783.99, this.audioContext.currentTime + 0.2); // G5
-        
-        gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.5);
-        
-        oscillator.start(this.audioContext.currentTime);
-        oscillator.stop(this.audioContext.currentTime + 0.5);
-    }
-}
+}, 5000);
 
-// Initialize sound effects
-const soundEffects = new SoundEffects();
+// Add touch support for mobile devices
+document.addEventListener('touchstart', function() {}, {passive: true});
